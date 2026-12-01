@@ -1,0 +1,14 @@
+# credentials and rendered config — NEVER commit real values
+*.env
+creds*
+nats-bridge.conf
+!nats-bridge.conf.template
+context/
+
+# runtime data
+nats-data/
+
+# python
+__pycache__/
+.venv/
+*.pyc

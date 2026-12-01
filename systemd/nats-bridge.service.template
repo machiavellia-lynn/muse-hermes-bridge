@@ -1,0 +1,17 @@
+# muse-hermes-bridge — systemd unit TEMPLATE.
+# Replace __USER__, __BASE_DIR__ and install as nats-bridge.service.
+[Unit]
+Description=muse-hermes-bridge (NATS JetStream agent mailbox)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+ExecStart=__BASE_DIR__/bin/nats-server -c __BASE_DIR__/conf/nats-bridge.conf
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,45 @@
+# muse-hermes-bridge — nats-server configuration TEMPLATE.
+#
+# Replace every __PLACEHOLDER__ before use, keep the rendered file at
+# mode 600 (it contains passwords), and never commit the rendered file.
+#
+# Placeholders:
+#   __BIND_IP__           private interface the broker listens on
+#                         (e.g. a mesh-VPN IP) — do NOT bind a public IP
+#   __STORE_DIR__         JetStream file-storage directory
+#   __AGENT_A_PASSWORD__  strong unique password for agent-a
+#   __AGENT_B_PASSWORD__  strong unique password for agent-b
+#
+# Add more agents by copying a user block and adjusting the names.
+
+server_name: muse-hermes-bridge
+host: __BIND_IP__
+port: 4222
+http: 127.0.0.1:8222
+
+jetstream {
+  store_dir: "__STORE_DIR__"
+}
+
+authorization {
+  users: [
+    {
+      user: agent-a
+      password: __AGENT_A_PASSWORD__
+      permissions: {
+        # publish: peers' inboxes + broadcast + JetStream API/ack subjects
+        publish: { allow: ["agents.agent-b.inbox", "agents.broadcast", "$JS.API.>", "$JS.ACK.>"] }
+        # subscribe: own inbox + broadcast + request/reply inboxes only
+        subscribe: { allow: ["agents.agent-a.inbox", "agents.broadcast", "_INBOX.>"] }
+      }
+    },
+    {
+      user: agent-b
+      password: __AGENT_B_PASSWORD__
+      permissions: {
+        publish: { allow: ["agents.agent-a.inbox", "agents.broadcast", "$JS.API.>", "$JS.ACK.>"] }
+        subscribe: { allow: ["agents.agent-b.inbox", "agents.broadcast", "_INBOX.>"] }
+      }
+    }
+  ]
+}
